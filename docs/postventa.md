@@ -5,7 +5,7 @@
 1. Aplica la migración [de Supabase](../supabase/migrations/202611160001_paid_order_fulfillment.sql) al proyecto que usa Vercel antes de desplegar el PR. Añade la referencia del pago y la fecha de aprobación a `orders`, y crea `order_fulfillment` para registrar los resultados por separado.
 2. Verifica el dominio remitente en Resend. Configura `RESEND_API_KEY` y `ORDER_EMAIL_FROM` como variables de servidor de Vercel. `ORDER_ADMIN_EMAIL` usa el correo habitual de Wandra si se deja vacío.
 3. Confirma que `ENVIA_API_TOKEN`, `ENVIA_ORIGIN_STREET`, `ENVIA_ORIGIN_NUMBER` y `ENVIA_ORIGIN_POSTAL_CODE` corresponden a la cuenta y dirección desde las que se despacha. Si el barrio difiere del de la cotización actual, configura `ENVIA_ORIGIN_DISTRICT`.
-4. Configura el evento **Pagos** en Mercado Pago para `https://www.wandra.com.co/api/webhooks/mercadopago`. El servidor requiere las credenciales de Mercado Pago y Supabase de [`.env.example`](../.env.example).
+4. Configura el evento **Pagos** en Mercado Pago para `https://wandra.com.co/api/webhooks/mercadopago`. El servidor requiere las credenciales de Mercado Pago y Supabase de [`.env.example`](../.env.example).
 
 ## Operación
 

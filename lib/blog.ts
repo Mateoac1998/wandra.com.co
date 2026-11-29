@@ -1,4 +1,5 @@
 import { media } from '@/lib/media';
+import { CANONICAL_SITE_URL } from '@/lib/site';
 
 type ArticleParagraph = { heading: string; text: string };
 
@@ -13,7 +14,10 @@ export type Article = {
   sources?: { title: string; url: string }[];
 };
 
+// Se mantiene tal cual porque alimenta el JSON-LD vigente de los artículos (no se modifica).
 export const guidesUrl = 'https://www.wandra.com.co/guias';
+// Para canonical y Open Graph de las guías: mismo dominio canónico que el resto del sitio.
+export const guidesCanonicalUrl = `${CANONICAL_SITE_URL}/guias`;
 
 export function formatArticleDate(date: string) {
   return new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));

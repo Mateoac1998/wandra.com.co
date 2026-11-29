@@ -1,5 +1,25 @@
-export const SITE_URL = 'https://wandra.com.co';
-export const CANONICAL_SITE_URL = 'https://www.wandra.com.co';
+const DEFAULT_SITE_URL = 'https://wandra.com.co';
+
+/**
+ * Origen canónico del sitio: `NEXT_PUBLIC_SITE_URL` con respaldo en https://wandra.com.co.
+ * El dominio canónico es siempre el que no lleva `www`: si la variable apunta a `www.wandra.com.co`
+ * se normaliza, para que sitemap, canonical y metadatos nunca mezclen los dos hosts.
+ */
+function resolveSiteUrl(raw: string | undefined) {
+  try {
+    const url = new URL((raw ?? '').trim() || DEFAULT_SITE_URL);
+    if (url.hostname === 'www.wandra.com.co' || url.hostname === 'wandra.com.co') {
+      url.hostname = 'wandra.com.co';
+      url.protocol = 'https:';
+    }
+    return url.origin;
+  } catch {
+    return DEFAULT_SITE_URL;
+  }
+}
+
+export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+export const CANONICAL_SITE_URL = SITE_URL;
 
 import { media } from '@/lib/media';
 

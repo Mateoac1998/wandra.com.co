@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { articles, formatArticleDate, guidesUrl } from '@/lib/blog';
+import { articles, formatArticleDate, guidesCanonicalUrl } from '@/lib/blog';
 import { media } from '@/lib/media';
 import { site } from '@/lib/site';
 
@@ -9,12 +9,12 @@ const description = 'Conoce la kombucha artesanal y el ghee de Wandra. Encuentra
 export const metadata: Metadata = {
   title: 'Blog y guías',
   description,
-  alternates: { canonical: guidesUrl },
+  alternates: { canonical: guidesCanonicalUrl },
   openGraph: {
     type: 'website',
     title,
     description,
-    url: guidesUrl,
+    url: guidesCanonicalUrl,
     locale: 'es_CO',
     siteName: site.name,
     images: [{ url: media.hero, alt: 'Botellas y caja de kombucha artesanal Wandra' }],
