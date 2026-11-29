@@ -26,6 +26,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image' },
   icons: { icon: media.logo },
+  // Verificación de dominio de Meta: se renderiza en el <head> del HTML del servidor, sin depender de JavaScript ni del banner de cookies.
+  other: { 'facebook-domain-verification': 'lxm9x19mo5w5lhuettv4oospnm7fq6' },
 };
 
 export default function RootLayout({
