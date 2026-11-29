@@ -69,9 +69,8 @@ export default function Home() {
       <a className="wordmark brand-logo" href="#inicio" aria-label="Wandra, inicio"><img src={media.logo} alt="Wandra" /></a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>Menú <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
       <nav className="main-navigation" id="main-navigation" aria-label="Navegación principal">
-        <a href="/tienda" onClick={() => setMenuOpen(false)}>Tienda</a>
+        <a href="/productos" onClick={() => setMenuOpen(false)}>Tienda</a>
         <a href="#origen" onClick={() => setMenuOpen(false)}>Nuestro origen</a>
-        <a href="/productos" onClick={() => setMenuOpen(false)}>La despensa</a>
         <a href="/guias" onClick={() => setMenuOpen(false)}>Guías</a>
         <a href="/mayoristas" onClick={() => setMenuOpen(false)}>Mayoristas / HORECA</a>
       </nav>
