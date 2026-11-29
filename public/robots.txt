@@ -1,4 +1,4 @@
 User-Agent: *
 Allow: /
 
-Sitemap: https://www.wandra.com.co/sitemap.xml
+Sitemap: https://wandra.com.co/sitemap.xml

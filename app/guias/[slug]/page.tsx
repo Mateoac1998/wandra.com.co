@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { articles, formatArticleDate, getArticle, guidesUrl } from '@/lib/blog';
+import { articles, formatArticleDate, getArticle, guidesCanonicalUrl, guidesUrl } from '@/lib/blog';
 import { media } from '@/lib/media';
 import { site } from '@/lib/site';
 
@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getArticle((await params).slug);
   if (!article) notFound();
-  const url = `${guidesUrl}/${article.slug}`;
+  const url = `${guidesCanonicalUrl}/${article.slug}`;
   const image = article.image ?? defaultImage;
   return {
     title: article.title,
