@@ -32,6 +32,8 @@ declare global {
   interface Window {
     fbq?: Fbq;
     _fbq?: Fbq;
+    /** ID con el que ya se ejecutó `fbq('init', id)` en esta página. Es la única señal de «Pixel inicializado». */
+    __wandraMetaPixelId?: string;
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     [key: `ga-disable-${string}`]: boolean | undefined;
@@ -47,22 +49,39 @@ function gaEnabled() { return Boolean(GA4_ID) && readConsent()?.analytics === tr
 
 /* ---------- Carga de scripts ---------- */
 
-function ensureMeta() {
-  if (!metaEnabled() || window.fbq) return;
-  const fbq = ((...args: unknown[]) => {
-    if (fbq.callMethod) fbq.callMethod(...args); else fbq.queue.push(args);
-  }) as Fbq;
-  fbq.push = fbq;
-  fbq.loaded = true;
-  fbq.version = '2.0';
-  fbq.queue = [];
-  window.fbq = fbq;
-  if (!window._fbq) window._fbq = fbq;
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-  document.head.appendChild(script);
-  fbq('init', META_PIXEL_ID);
+if (process.env.NODE_ENV !== 'production' && rawMetaPixelId && !META_PIXEL_ID) {
+  console.warn('NEXT_PUBLIC_META_PIXEL_ID no es un ID de píxel válido (solo dígitos); Meta Pixel queda desactivado.');
+}
+
+/**
+ * Deja Meta Pixel listo y devuelve true solo si ya se ejecutó `fbq('init', id)` con un ID no vacío y hay
+ * consentimiento de marketing. Es la única puerta de entrada de los eventos de Meta: ningún `fbq('track', …)`
+ * puede salir sin pasar por aquí, así que `init` siempre es la primera llamada de la cola.
+ */
+function ensureMeta(): boolean {
+  if (!META_PIXEL_ID || !metaEnabled()) return false;
+  if (!window.fbq) {
+    const fbq = ((...args: unknown[]) => {
+      if (fbq.callMethod) fbq.callMethod(...args); else fbq.queue.push(args);
+    }) as Fbq;
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = '2.0';
+    fbq.queue = [];
+    window.fbq = fbq;
+    if (!window._fbq) window._fbq = fbq;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    document.head.appendChild(script);
+  }
+  // Aunque `fbq` ya exista (otra copia del módulo, recarga en caliente o un script ajeno), `init` se ejecuta
+  // exactamente una vez con nuestro ID antes de cualquier evento.
+  if (window.__wandraMetaPixelId !== META_PIXEL_ID) {
+    window.fbq('init', META_PIXEL_ID);
+    window.__wandraMetaPixelId = META_PIXEL_ID;
+  }
+  return typeof window.fbq === 'function' && window.__wandraMetaPixelId === META_PIXEL_ID;
 }
 
 function ensureGa() {
@@ -96,8 +115,7 @@ function expireCookie(name: string) {
  */
 export function syncTrackingConsent() {
   if (typeof window === 'undefined') return;
-  if (metaEnabled()) ensureMeta();
-  else if (window.fbq) ['_fbp', '_fbc'].forEach(expireCookie);
+  if (!ensureMeta() && window.fbq) ['_fbp', '_fbc'].forEach(expireCookie);
 
   if (gaEnabled()) ensureGa();
   else if (window.gtag) {
@@ -109,9 +127,7 @@ export function syncTrackingConsent() {
 /* ---------- Envío de eventos ---------- */
 
 function meta(event: string, params?: Record<string, unknown>, eventId?: string) {
-  if (!metaEnabled()) return;
-  ensureMeta();
-  if (!window.fbq) return;
+  if (!ensureMeta() || !window.fbq) return; // sin init + consentimiento no se envía nada
   const args: unknown[] = ['track', event];
   if (params || eventId) args.push(params ?? {});
   if (eventId) args.push({ eventID: eventId });

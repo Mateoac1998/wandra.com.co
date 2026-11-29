@@ -23,6 +23,7 @@ Son públicas (viajan al navegador) pero **no son secretos**. Por ser `NEXT_PUBL
   | Entrar a `/checkout` con bolsa | `InitiateCheckout` | `begin_checkout` |
   | Volver de Mercado Pago con pago aprobado | `Purchase` | `purchase` |
 
+- **Orden de inicialización:** todos los eventos de Meta pasan por una única puerta (`ensureMeta` en `lib/analytics.ts`) que exige ID válido no vacío y consentimiento de *marketing* y ejecuta `fbq('init', id)` una sola vez, antes que cualquier `PageView`, `ViewContent`, `AddToCart`, `InitiateCheckout` o `Purchase`. Si ya existía un `fbq` ajeno, `init` se ejecuta igualmente primero. Así no aparece el aviso «Track event before pixel init» en ninguna ruta ni recarga.
 - `content_ids` / `item_id` son los SKU de cada presentación (`variants[].sku`).
 - **Compra:** antes de enviar al visitante a Mercado Pago se guarda en su navegador qué compraba (`wandra-checkout-snapshot-v1`). Al volver con `estado=aprobado` se envía `Purchase` una sola vez por pedido, con el id del pedido como `eventID` / `transaction_id`. Esto mide el retorno del navegador; el pago se confirma de forma definitiva en el webhook. Para medir también compras que no vuelven al sitio, el siguiente paso es la API de Conversiones de Meta desde el webhook, usando el mismo `eventID` para deduplicar.
 
