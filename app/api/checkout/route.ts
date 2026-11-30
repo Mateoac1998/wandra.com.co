@@ -18,6 +18,38 @@ const variantIndex = new Map(products.flatMap((product) => product.variants.map(
 
 function required(value: unknown) { return typeof value === 'string' && value.trim().length > 0; }
 
+/**
+ * Origen al que Mercado Pago devuelve al comprador y envía el webhook.
+ * Tolera `NEXT_PUBLIC_SITE_URL` sin esquema (`wandra.com.co`), con barra final o con ruta, y siempre
+ * usa el dominio canónico sin `www` (el carrito y el consentimiento viven en localStorage, por origen).
+ * Devuelve null si ni la variable ni el origen de la solicitud producen una URL válida.
+ */
+function resolveReturnOrigin(configured: string | undefined, requestUrl: string) {
+  const candidates = [configured?.trim(), new URL(requestUrl).origin];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      const url = new URL(/^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`);
+      if (url.hostname === 'www.wandra.com.co') url.hostname = 'wandra.com.co';
+      return url.origin;
+    } catch { /* se prueba el siguiente candidato */ }
+  }
+  return null;
+}
+
+/** Clasifica el error de Supabase para el log del servidor (nunca se envía al navegador). */
+function classifyOrderInsertError(error: { code?: string; message?: string }) {
+  const message = (error.message || '').toLowerCase();
+  const code = error.code || '';
+  if (/invalid api key|jwt|apikey/.test(message) || code === 'PGRST301' || code === 'PGRST302') return 'llave de Supabase inválida o revocada (revisa SUPABASE_SERVICE_ROLE_KEY y NEXT_PUBLIC_SUPABASE_URL en Vercel)';
+  if (/fetch failed|network|timeout|econn|enotfound|<html|unexpected token/.test(message)) return 'no hubo respuesta válida de Supabase (proyecto pausado, URL equivocada o red)';
+  if (code === '42P01' || code === 'PGRST205' || code === 'PGRST204' || code === '42703') return 'la tabla `orders` o alguna de sus columnas no existe en este proyecto de Supabase';
+  if (code === '42501') return 'permisos insuficientes sobre `orders` (RLS o grants)';
+  if (code === '23502' || code === '23505' || code === '23514' || code === '23503') return 'una restricción de `orders` rechazó la fila (NOT NULL, UNIQUE, CHECK o FK)';
+  if (code === '22P02' || code === '22003' || code === '42804') return 'un valor no encaja con el tipo de columna (por ejemplo total_amount entero con decimales)';
+  return 'causa no clasificada: revisa code/message/details/hint';
+}
+
 export async function POST(request: Request) {
   const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!accessToken) return NextResponse.json({ error: 'El pago aún no está configurado. Agrega MERCADOPAGO_ACCESS_TOKEN en Vercel.' }, { status: 503 });
@@ -102,6 +134,15 @@ export async function POST(request: Request) {
   const paymentItems = [...items, shippingItem];
   const totalAmount = paymentItems.reduce((total, item) => total + (item.unit_price * item.quantity), 0);
 
+  // Las URLs de retorno y del webhook se resuelven ANTES de registrar el pedido: si la configuración es
+  // inválida no se crea un pedido `pending` huérfano ni se lanza una excepción sin controlar.
+  const baseUrl = resolveReturnOrigin(process.env.NEXT_PUBLIC_SITE_URL, request.url);
+  if (!baseUrl) {
+    console.error('[checkout] NEXT_PUBLIC_SITE_URL inválida y sin origen de respaldo', { configured: process.env.NEXT_PUBLIC_SITE_URL });
+    return NextResponse.json({ error: 'El sitio no está configurado correctamente para recibir pagos.', code: 'site_url_invalid' }, { status: 503 });
+  }
+  const notificationUrl = new URL('/api/webhooks/mercadopago', baseUrl);
+
   let orderId: string;
   try {
     const supabase = getSupabaseAdmin();
@@ -121,22 +162,24 @@ export async function POST(request: Request) {
       .single();
 
     if (orderError || !order) {
-      console.error('Supabase order error', orderError);
-      return NextResponse.json({ error: 'No fue posible registrar el pedido.' }, { status: 500 });
+      // Sin datos del comprador: solo la información del error y el total, para ubicar la causa en los logs de Vercel.
+      console.error('[checkout] order_insert_failed', {
+        diagnosis: orderError ? classifyOrderInsertError(orderError) : 'Supabase no devolvió la fila insertada',
+        code: orderError?.code,
+        message: orderError?.message,
+        details: orderError?.details,
+        hint: orderError?.hint,
+        totalAmount,
+      });
+      return NextResponse.json({ error: 'No fue posible registrar el pedido.', code: 'order_insert_failed' }, { status: 500 });
     }
     orderId = order.id;
   } catch (error) {
-    console.error('Supabase configuration error', error);
-    return NextResponse.json({ error: 'La base de datos no está configurada correctamente.' }, { status: 503 });
+    console.error('[checkout] supabase_unavailable', error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: 'La base de datos no está configurada correctamente.', code: 'supabase_unavailable' }, { status: 503 });
   }
 
   const [firstName, ...lastName] = safeCustomer.fullName.trim().split(/\s+/);
-  // Siempre volvemos al dominio canónico (sin `www`): el carrito y el consentimiento viven en localStorage, que es por origen.
-  const returnOrigin = new URL(process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin);
-  if (returnOrigin.hostname === 'www.wandra.com.co') returnOrigin.hostname = 'wandra.com.co';
-  const baseUrl = returnOrigin.origin;
-  const notificationUrl = new URL('/api/webhooks/mercadopago', baseUrl);
-  if (notificationUrl.hostname === 'www.wandra.com.co') notificationUrl.hostname = 'wandra.com.co';
 
   const response = await fetch('https://api.mercadopago.com/checkout/preferences', {
     method: 'POST',

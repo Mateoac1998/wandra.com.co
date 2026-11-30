@@ -8,7 +8,7 @@ const rates = [
   { id: 'tcc::standard', carrier: 'tcc', service: 'standard', price: 11000, currency: 'COP' },
 ];
 
-function checkout() {
+function checkout({ siteUrl = 'https://example.com', insertError = null } = {}) {
   const captured = { orders: [], preferences: [] };
   const source = fs.readFileSync(path.join(__dirname, '../app/api/checkout/route.ts'), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
@@ -27,13 +27,13 @@ function checkout() {
     };
     if (id.endsWith('/shipping-logistics')) return { inferShippingLogistics: () => ({ weight: .82, length: 6, width: 6, height: 24.4 }) };
     if (id.endsWith('/supabase/admin')) return { getSupabaseAdmin: () => ({
-      from: () => ({ insert: (order) => { captured.orders.push(order); return { select: () => ({ single: async () => ({ data: { id: 'order-test' }, error: null }) }) }; } }),
+      from: () => ({ insert: (order) => { captured.orders.push(order); return { select: () => ({ single: async () => (insertError ? { data: null, error: insertError } : { data: { id: 'order-test' }, error: null }) }) }; } }),
     }) };
     throw new Error(id);
   }, async (_url, options) => {
     captured.preferences.push(JSON.parse(options.body));
     return Response.json({ init_point: 'https://example.com/pay' });
-  }, { env: { MERCADOPAGO_ACCESS_TOKEN: 'test-only', NEXT_PUBLIC_SITE_URL: 'https://example.com' } });
+  }, { env: { MERCADOPAGO_ACCESS_TOKEN: 'test-only', NEXT_PUBLIC_SITE_URL: siteUrl } });
   return { post: module.exports.POST, captured };
 }
 
@@ -67,4 +67,39 @@ test('a stale or tampered shipping price cannot create an order or preference', 
   assert.equal(response.status, 409);
   assert.equal(captured.orders.length, 0);
   assert.equal(captured.preferences.length, 0);
+});
+
+test('NEXT_PUBLIC_SITE_URL sin esquema o con www no rompe el checkout y vuelve al dominio sin www', async () => {
+  for (const siteUrl of ['wandra.com.co', 'www.wandra.com.co', 'https://www.wandra.com.co/', ' https://wandra.com.co ']) {
+    const { post, captured } = checkout({ siteUrl });
+    const response = await post(request('tcc::standard', 11000));
+    assert.equal(response.status, 200, siteUrl);
+    assert.equal(captured.preferences[0].notification_url, 'https://wandra.com.co/api/webhooks/mercadopago', siteUrl);
+    assert.match(captured.preferences[0].back_urls.success, /^https:\/\/wandra\.com\.co\/compra\/resultado\?estado=aprobado&referencia=order-test$/, siteUrl);
+  }
+});
+
+test('una NEXT_PUBLIC_SITE_URL inválida cae al origen de la solicitud en lugar de lanzar una excepción', async () => {
+  const { post, captured } = checkout({ siteUrl: 'http://' });
+  const response = await post(request('tcc::standard', 11000));
+  assert.equal(response.status, 200);
+  assert.equal(captured.preferences[0].notification_url, 'https://example.com/api/webhooks/mercadopago');
+});
+
+test('si Supabase rechaza el pedido responde 500 con código estable, sin llamar a Mercado Pago ni filtrar el error', async () => {
+  const logged = [];
+  const original = console.error;
+  console.error = (...args) => logged.push(args);
+  try {
+    const { post, captured } = checkout({ insertError: { code: 'PGRST301', message: 'Invalid API key', details: 'x', hint: 'y' } });
+    const response = await post(request('tcc::standard', 11000));
+    assert.equal(response.status, 500);
+    assert.deepEqual(await response.json(), { error: 'No fue posible registrar el pedido.', code: 'order_insert_failed' });
+    assert.equal(captured.preferences.length, 0);
+    const entry = logged.find((args) => args[0] === '[checkout] order_insert_failed');
+    assert.ok(entry);
+    assert.match(entry[1].diagnosis, /llave de Supabase/);
+    assert.equal(entry[1].code, 'PGRST301');
+    assert.equal(JSON.stringify(entry).includes('buyer@example.com'), false);
+  } finally { console.error = original; }
 });
