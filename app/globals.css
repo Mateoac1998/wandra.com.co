@@ -460,3 +460,5 @@ h1,h2{line-height:.86}
 .consent-actions{display:flex;flex-wrap:wrap;gap:8px}.consent-button{flex:1 1 130px;min-height:44px;padding:10px 14px;border:1px solid var(--wine-dark);border-radius:6px;background:transparent;color:var(--wine-dark);cursor:pointer;font-size:13px;font-weight:700}
 .consent-button:hover{background:rgba(61,57,51,.08)}.consent-primary{background:var(--wine-dark);color:var(--cream)}.consent-primary:hover{background:var(--black)}.consent-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(max-width:360px){.consent-banner{right:8px;bottom:8px;left:8px;padding:14px}.consent-button{flex-basis:100%}}
+
+.product-about{margin:14px 0 0;font-size:1rem;line-height:1.55}
