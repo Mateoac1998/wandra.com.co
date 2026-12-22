@@ -25,7 +25,7 @@ const products = [
 ];
 
 const trustCards = [
-  { title: 'Ingredientes reales', copy: 'Sin azúcar ni aditivos añadidos. Una kombucha de fermentación viva.', Icon: Leaf },
+  { title: 'Ingredientes reales', copy: 'Té negro, azúcar de caña, agua tratada y cultivo vivo. Una kombucha de fermentación viva, sin pasteurizar.', Icon: Leaf },
   { title: 'Registro sanitario', copy: 'Registro sanitario INVIMA: RSA-1563-2025 para la línea de kombucha Wandra.', Icon: ShieldCheck },
   { title: 'Envíos nacionales', copy: 'Wandra opera en Armenia, Quindío, y despacha a toda Colombia.', Icon: MapPin },
   { title: 'Conservación en frío', copy: 'Producto vivo, no pasteurizado. Mantener refrigerado entre 0 y 6 °C.', Icon: Snowflake },
