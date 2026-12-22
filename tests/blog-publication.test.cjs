@@ -4,16 +4,36 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 
+function compile(file) {
+  const source = fs.readFileSync(file, 'utf8');
+  return ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+}
+
+// Carga lib/blog.ts junto con las guías de content/guias (un archivo por guía), sin Next ni alias de rutas.
 function loadBlog() {
-  const source = fs.readFileSync(path.join(__dirname, '../lib/blog.ts'), 'utf8');
-  const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-  const module = { exports: {} };
+  const root = path.join(__dirname, '..');
   const stubs = {
     '@/lib/media': { media: new Proxy({ jamaicaGallery: [{ src: 'x', alt: 'x' }] }, { get: (target, key) => target[key] ?? 'x' }) },
     '@/lib/site': { CANONICAL_SITE_URL: 'https://wandra.com.co' },
   };
-  new Function('module', 'exports', 'require', compiled)(module, module.exports, (name) => stubs[name]);
-  return module.exports;
+  const load = (file) => {
+    const module = { exports: {} };
+    const resolve = (name) => {
+      if (stubs[name]) return stubs[name];
+      let base = null;
+      if (name.startsWith('@/content/')) base = path.join(root, name.slice(2));
+      else if (name.startsWith('./')) base = path.join(path.dirname(file), name);
+      if (base) {
+        for (const candidate of [`${base}.ts`, path.join(base, 'index.ts')]) {
+          if (fs.existsSync(candidate)) return load(candidate);
+        }
+      }
+      throw new Error(`No se pudo resolver ${name}`);
+    };
+    new Function('module', 'exports', 'require', compile(file))(module, module.exports, resolve);
+    return module.exports;
+  };
+  return load(path.join(root, 'lib/blog.ts'));
 }
 
 test('las guías usan el dominio canónico sin www', () => {
@@ -119,4 +139,12 @@ test('el calendario de guías programadas sale en martes o viernes y sin fechas 
   for (const date of dates) assert.ok([2, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay()), `${date} no es martes ni viernes`);
   const slugs = articles.map((article) => article.slug);
   assert.equal(new Set(slugs).size, slugs.length, 'slugs repetidos');
+});
+
+test('cada guía vive en su propio archivo, con el nombre de su slug, y está registrada en el índice', () => {
+  const dir = path.join(__dirname, '../content/guias');
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.ts') && f !== 'index.ts').map((f) => f.slice(0, -3)).sort();
+  const { articles } = loadBlog();
+  assert.deepEqual(articles.map((a) => a.slug).sort(), files);
+  articles.forEach((a) => assert.ok(['kombucha', 'ghee'].includes(a.cluster), `${a.slug}: falta cluster`));
 });
