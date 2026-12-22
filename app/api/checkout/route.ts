@@ -21,7 +21,7 @@ function required(value: unknown) { return typeof value === 'string' && value.tr
 /**
  * Origen al que Mercado Pago devuelve al comprador y envía el webhook.
  * Tolera `NEXT_PUBLIC_SITE_URL` sin esquema (`wandra.com.co`), con barra final o con ruta, y siempre
- * usa el dominio canónico sin `www` (el carrito y el consentimiento viven en localStorage, por origen).
+ * usa el dominio canónico con `www` (el carrito y el consentimiento viven en localStorage, por origen).
  * Devuelve null si ni la variable ni el origen de la solicitud producen una URL válida.
  */
 function resolveReturnOrigin(configured: string | undefined, requestUrl: string) {
@@ -30,7 +30,7 @@ function resolveReturnOrigin(configured: string | undefined, requestUrl: string)
     if (!candidate) continue;
     try {
       const url = new URL(/^https?:\/\//i.test(candidate) ? candidate : `https://${candidate}`);
-      if (url.hostname === 'www.wandra.com.co') url.hostname = 'wandra.com.co';
+      if (url.hostname === 'wandra.com.co') url.hostname = 'www.wandra.com.co';
       return url.origin;
     } catch { /* se prueba el siguiente candidato */ }
   }

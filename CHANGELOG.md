@@ -13,7 +13,7 @@ Todas las versiones relevantes de Wandra se registran aquí.
 
 ### Cambiado
 
-- El dominio canónico pasa a `https://wandra.com.co` (sin `www`): `NEXT_PUBLIC_SITE_URL` con respaldo en ese valor define sitemap, canonical, Open Graph y robots. Las URLs de retorno y de notificación de Mercado Pago usan ese mismo dominio (siguen en un solo origen para que el carrito y el consentimiento, guardados por origen, estén disponibles al volver). El JSON-LD no se modifica.
+- El dominio canónico es `https://www.wandra.com.co` (con `www`; `wandra.com.co` redirige con 308). Sitemap, canonical, Open Graph, JSON-LD, `robots.txt` y las URLs de retorno y notificación de Mercado Pago usan ese mismo dominio. Si `NEXT_PUBLIC_SITE_URL` llega sin `www`, se normaliza.
 
 ### Corregido
 

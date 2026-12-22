@@ -14,7 +14,7 @@ function loadBlog() {
   const root = path.join(__dirname, '..');
   const stubs = {
     '@/lib/media': { media: new Proxy({ jamaicaGallery: [{ src: 'x', alt: 'x' }] }, { get: (target, key) => target[key] ?? 'x' }) },
-    '@/lib/site': { CANONICAL_SITE_URL: 'https://wandra.com.co' },
+    '@/lib/site': { CANONICAL_SITE_URL: 'https://www.wandra.com.co' },
   };
   const load = (file) => {
     const module = { exports: {} };
@@ -36,10 +36,10 @@ function loadBlog() {
   return load(path.join(root, 'lib/blog.ts'));
 }
 
-test('las guías usan el dominio canónico sin www', () => {
+test('las guías usan el dominio canónico con www', () => {
   const { guidesUrl, guidesCanonicalUrl } = loadBlog();
-  assert.equal(guidesUrl, 'https://wandra.com.co/guias');
-  assert.equal(guidesCanonicalUrl, 'https://wandra.com.co/guias');
+  assert.equal(guidesUrl, 'https://www.wandra.com.co/guias');
+  assert.equal(guidesCanonicalUrl, 'https://www.wandra.com.co/guias');
 });
 
 test('una guía se publica el día de su fecha, hora de Colombia', () => {

@@ -69,13 +69,13 @@ test('a stale or tampered shipping price cannot create an order or preference', 
   assert.equal(captured.preferences.length, 0);
 });
 
-test('NEXT_PUBLIC_SITE_URL sin esquema o con www no rompe el checkout y vuelve al dominio sin www', async () => {
+test('NEXT_PUBLIC_SITE_URL sin esquema o con www no rompe el checkout y vuelve al dominio con www', async () => {
   for (const siteUrl of ['wandra.com.co', 'www.wandra.com.co', 'https://www.wandra.com.co/', ' https://wandra.com.co ']) {
     const { post, captured } = checkout({ siteUrl });
     const response = await post(request('tcc::standard', 11000));
     assert.equal(response.status, 200, siteUrl);
-    assert.equal(captured.preferences[0].notification_url, 'https://wandra.com.co/api/webhooks/mercadopago', siteUrl);
-    assert.match(captured.preferences[0].back_urls.success, /^https:\/\/wandra\.com\.co\/compra\/resultado\?estado=aprobado&referencia=order-test$/, siteUrl);
+    assert.equal(captured.preferences[0].notification_url, 'https://www.wandra.com.co/api/webhooks/mercadopago', siteUrl);
+    assert.match(captured.preferences[0].back_urls.success, /^https:\/\/www\.wandra\.com\.co\/compra\/resultado\?estado=aprobado&referencia=order-test$/, siteUrl);
   }
 });
 
