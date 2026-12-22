@@ -22,6 +22,10 @@ const legacyRedirects = [
   { source: '/producto/mantequilla-de-almendra', destination: '/productos' }, // sin equivalente en el catálogo actual
   { source: '/producto/:path*', destination: '/productos' },
 
+  // Feed y categoría de blog de WordPress
+  { source: '/feed', destination: '/guias' },
+  { source: '/category/:path*', destination: '/guias' },
+
   // Tienda y categorías heredadas
   { source: '/tienda/page/:page', destination: '/productos' },
   { source: '/categoria-producto/ghee', destination: '/productos/ghee' },
@@ -34,7 +38,11 @@ const legacyRedirects = [
   { source: '/politica-de-privacidad', destination: '/politicas' },
 
   // Entradas de blog con fecha (/AAAA/MM/DD/<slug>/)
-  { source: '/2025/01/20/ghee-mantequilla-o-margarina-por-que-el-ghee-es-la-opcion-mas-saludable', destination: '/guias/ghee-en-la-cocina' },
+  { source: '/2025/01/20/ghee-mantequilla-o-margarina-por-que-el-ghee-es-la-opcion-mas-saludable', destination: '/guias/ghee-mantequilla-o-margarina' },
+  { source: '/2024/12/16/todo-lo-que-necesitas-saber-sobre-el-ghee-y-sus-beneficios', destination: '/guias/que-es-el-ghee' },
+  { source: '/2025/01/08/propositos-de-ano-nuevo-como-el-ghee-puede-ayudarte-a-lograr-una-alimentacion-saludable', destination: '/guias/ghee-en-la-cocina' },
+  { source: '/2025/01/28/que-es-la-kombucha-todo-lo-que-necesitas-saber-sobre-esta-bebida-milenaria', destination: '/guias/que-es-la-kombucha' },
+  { source: '/2025/02/12/kombucha-la-guia-definitiva-para-consumir-y-disfrutar-esta-bebida-probiotica-actualizado-2025', destination: '/guias/guia-definitiva-kombucha' },
   { source: '/2024/01/28/introduccion-a-la-kombucha-bebida-probiotica-saludable-y-deliciosa', destination: '/guias/que-es-la-kombucha' },
   { source: '/2023/10/06/descubriendo-los-beneficios-de-la-kombucha', destination: '/guias/guia-definitiva-kombucha' },
   { source: '/2024/12/09/microbiota-intestinal-el-ecosistema-que-cuida-de-ti', destination: '/guias/guia-definitiva-kombucha' },
