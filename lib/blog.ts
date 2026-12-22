@@ -14,6 +14,12 @@ export type Article = {
   /** Slugs de guías relacionadas: se muestran al final, solo si ya están publicadas. */
   related?: string[];
   image?: { src: string; alt: string };
+  /** Foto que se ve al inicio de la guía. No altera Open Graph ni JSON-LD (esos usan `image`). */
+  heroImage?: { src: string; alt: string };
+  /** Entre 2 y 4 ideas breves que se muestran en un recuadro antes del texto. */
+  keyPoints?: string[];
+  /** Slug del producto del catálogo que se muestra como tarjeta al final. */
+  productSlug?: string;
   body: (ArticleParagraph & { subsections?: ArticleParagraph[] })[];
   sources?: { title: string; url: string }[];
 };
@@ -49,6 +55,9 @@ export const articles: Article[] = [
     description: "Qué diferencia al ghee, la mantequilla y la margarina, cómo se comportan al cocinar y qué decir sobre salud. Una comparación honesta.",
     published: "2026-12-22",
     category: "Ghee",
+    heroImage: { src: media.ghee, alt: 'Frasco de ghee de Wandra' },
+    productSlug: 'ghee',
+    keyPoints: ["Ghee y mantequilla son la misma grasa láctea; el ghee ya no tiene agua ni sólidos.", "El ghee resiste mejor las temperaturas altas al cocinar.", "En salud no hay un ganador claro: ambas son ricas en grasas saturadas."],
     related: ["que-es-el-ghee", "ghee-en-la-cocina"],
     body: [
       { heading: "Qué es cada una", text: "La mantequilla es la grasa de la leche con algo de agua y sólidos lácteos. El ghee es esa misma mantequilla sin agua ni sólidos, así que es casi grasa pura. La margarina, en cambio, se elabora a partir de aceites o grasas vegetales mezclados con agua y otros ingredientes; su fórmula cambia mucho entre marcas, por eso conviene leer la etiqueta." },
@@ -72,12 +81,15 @@ export const articles: Article[] = [
     description: "El ghee es mantequilla clarificada, sin agua ni sólidos de la leche. Cómo se hace, en qué se diferencia de la mantequilla, cómo usarlo y conservarlo.",
     published: "2026-12-22",
     category: "Ghee",
+    heroImage: { src: media.ghee, alt: 'Frasco de ghee de Wandra' },
+    productSlug: 'ghee',
+    keyPoints: ["Es mantequilla a la que se le quitaron el agua y los sólidos de la leche.", "Tolera mucho mejor el calor que la mantequilla y, bien cerrado, no necesita nevera.", "Sigue siendo un producto lácteo y una grasa saturada: se usa con moderación."],
     related: ["ghee-mantequilla-o-margarina", "ghee-en-la-cocina"],
     body: [
       { heading: "Ghee: mantequilla clarificada", text: "El ghee es mantequilla a la que se le han quitado el agua y los sólidos de la leche (proteínas y azúcares), de modo que queda casi solo grasa. Se logra calentando la mantequilla despacio hasta que el agua se evapora y los sólidos se separan. La mantequilla común tiene alrededor de un 16 o 17 % de agua y un 1 o 2 % de sólidos lácteos; el ghee, entre 99 y 100 % de grasa.", subsections: [
           { heading: "Ghee y mantequilla clarificada", text: "En Colombia se usan como sinónimos y en la práctica lo son. En sentido estricto, el ghee se cocina un poco más: los sólidos se doran ligeramente antes de retirarlos y eso le da su aroma a nuez y su sabor más profundo, de origen en la cocina del sur de Asia." },
         ] },
-      { heading: "Cómo hacemos el ghee en Wandra", text: "Partimos de mantequilla fresca de vaca de productores campesinos del Quindío. La calentamos a fuego lento durante horas en una marmita, hasta que el agua se evapora y los sólidos de la leche se separan. Lo que queda es grasa limpia, que envasamos en frascos de vidrio. El único ingrediente es mantequilla de vaca." },
+      { heading: "Cómo hacemos el ghee en Wandra", text: "Partimos de mantequilla fresca de vaca de productores campesinos del Quindío. La calentamos a fuego lento durante horas en una marmita, hasta que el agua se evapora y los sólidos de la leche se separan. Lo que queda es grasa limpia, que envasamos en frascos de vidrio. El único ingrediente es mantequilla de vaca. Puedes ver el [ghee de Wandra](/productos/ghee) en el catálogo." },
       { heading: "En qué se diferencia de la mantequilla", text: "Tres diferencias prácticas. La primera es el punto de humo: la mantequilla empieza a humear hacia los 150 a 175 °C, mientras que el ghee tolera temperaturas mucho más altas, cercanas a los 230 a 250 °C, porque ya no tiene los sólidos que se queman. La segunda es la conservación: sin agua ni sólidos, un frasco de ghee sellado no necesita nevera. La tercera es el sabor: más intenso y tostado que el de la mantequilla." },
       { heading: "Cómo usarlo", text: "Sirve para saltear verduras, preparar arroces, dorar carnes y huevos, asar vegetales o untar sobre pan, arepa o tostadas. Como no se quema con facilidad, es útil en preparaciones a fuego alto. En repostería funciona bien donde se busque un sabor tostado, aunque no sustituye a la mantequilla en todas las recetas porque no aporta agua." },
       { heading: "Lactosa y caseína", text: "Al retirar los sólidos de la leche, el ghee contiene muy poca lactosa y caseína. En nuestro proceso, el calor las separa de la grasa; aun así, es un producto lácteo y pueden quedar trazas. La intolerancia a la lactosa y la alergia a la proteína de la leche son cosas distintas: si tienes alergia, consulta con tu médico antes de consumirlo." },
@@ -97,6 +109,9 @@ export const articles: Article[] = [
     description: "Sí: la fermentación produce algo de alcohol. Cuánto depende de varios factores, y por qué la kombucha es una bebida para mayores de edad.",
     published: "2026-12-29",
     category: "Kombucha",
+    heroImage: { src: media.ginger, alt: 'Kombucha de jengibre de Wandra' },
+    productSlug: 'kombucha-jengibre',
+    keyPoints: ["Toda kombucha contiene algo de alcohol, porque nace de una fermentación.", "En una botella sin pasteurizar la fermentación sigue; el frío la frena.", "La de Wandra es solo para mayores de edad y no para embarazadas ni lactantes."],
     related: ["que-es-la-kombucha", "kombucha-artesanal-producto-vivo-conservacion"],
     body: [
       { heading: "Respuesta corta", text: "Sí. Toda kombucha contiene algo de alcohol porque nace de una fermentación: las levaduras del cultivo transforman parte del azúcar del té en etanol. Las bacterias acéticas convierten buena parte de ese alcohol en ácido acético, pero no todo, así que en la bebida final queda una cantidad pequeña." },
@@ -105,7 +120,7 @@ export const articles: Article[] = [
           { heading: "Casera frente a comercial", text: "La kombucha hecha en casa suele tener más alcohol y más variación entre lotes, porque no se controla de la misma forma. En un análisis de productos comprados en Nueva Gales del Sur (Australia), cerca de dos tercios de las kombuchas superaron el 0,5 % de alcohol y algunas superaron el 1,15 %, e incluso hubo casos con más alcohol del que indicaba la etiqueta." },
         ] },
       { heading: "¿Es una bebida sin alcohol?", text: "Depende de dónde se mire. En varios países se usa el 0,5 % en volumen como umbral: por debajo se habla de bebida sin alcohol y, por encima, se considera una bebida alcohólica sujeta a reglas propias. Por la naturaleza de su fermentación, y porque puede superar ese umbral, la kombucha artesanal sin pasteurizar se trata en esta guía como una bebida con alcohol residual." },
-      { heading: "Cómo lo manejamos en Wandra", text: "La kombucha de Wandra es una bebida para mayores de edad. Su etiqueta incluye las advertencias para mujeres embarazadas, lactantes y menores de edad. La embotellamos sin pasteurizar y la mantenemos refrigerada entre 0 y 6 °C, porque el frío ralentiza la fermentación y, con ella, la producción de más alcohol. Si necesitas saber algo específico sobre un lote, escríbenos." },
+      { heading: "Cómo lo manejamos en Wandra", text: "La kombucha de Wandra es una bebida para mayores de edad. Su etiqueta incluye las advertencias para mujeres embarazadas, lactantes y menores de edad. La embotellamos sin pasteurizar y la mantenemos refrigerada entre 0 y 6 °C, porque el frío ralentiza la fermentación y, con ella, la producción de más alcohol. Nuestra receta está ajustada para que el contenido de alcohol sea de 1 % en volumen o menos, siempre con la botella refrigerada. Puedes ver [nuestras kombuchas](/productos) y sus etiquetas en el catálogo. Si necesitas saber algo específico sobre un lote, escríbenos." },
       { heading: "Quién debería evitarla", text: "Las mujeres embarazadas o en lactancia, los menores de edad y cualquier persona que deba evitar el alcohol, ya sea por una condición de salud, por medicamentos que interactúan con él o por decisión personal. Si tienes dudas, consulta con un profesional de la salud." },
       { heading: "Cómo conservarla para que no cambie", text: "Mantén la botella en la nevera desde que la recibes, no la dejes fuera durante horas y consúmela dentro del plazo indicado en la etiqueta. Ábrela despacio, con la botella fría, porque la fermentación genera presión." },
     ],
@@ -122,6 +137,9 @@ export const articles: Article[] = [
     description: 'Descubre qué hace viva a la kombucha artesanal de Wandra, elaborada en Armenia, Quindío, y cómo conservarla refrigerada entre 0 y 6 °C.',
     published: '2026-11-16',
     category: 'Kombucha',
+    heroImage: { src: media.coffeeServed, alt: 'Kombucha de café de Wandra servida en copa' },
+    productSlug: 'kombucha-cafe',
+    keyPoints: ["Es un producto vivo: la fermentación continúa dentro de la botella.", "Se conserva refrigerada, antes y después de abrirla."],
     image: media.jamaicaGallery[0],
     body: [
       {
@@ -161,6 +179,9 @@ export const articles: Article[] = [
     title: 'Kombucha: guía para conocerla y disfrutarla',
     description: 'Una introducción clara a la bebida fermentada, su proceso y formas de servirla.',
     published: '2025-02-12', category: 'Kombucha',
+    heroImage: { src: media.pack500, alt: 'Caja de kombucha Wandra de 500 ml' },
+    productSlug: 'six-pack-kombucha-500-ml',
+    keyPoints: ["Se prepara con té endulzado y un cultivo vivo, y se deja fermentar.", "Se sirve bien fría, sola o acompañando una comida.", "Mantenla refrigerada y revisa la etiqueta de cada producto."],
     body: [
       { heading: '¿Qué es la kombucha?', text: 'La kombucha es una bebida fermentada que parte de té endulzado y un cultivo vivo conocido como SCOBY. El resultado es una bebida de sabor ácido, ligeramente dulce y con burbujas naturales.' },
       { heading: '¿Cómo se elabora?', text: 'El té preparado se deja fermentar con el cultivo. Después, se puede combinar con ingredientes que aportan distintos perfiles de sabor. En Wandra el tiempo y la refrigeración forman parte del cuidado del producto.' },
@@ -175,13 +196,16 @@ export const articles: Article[] = [
     published: "2025-01-28",
     updated: "2026-12-21",
     category: "Kombucha",
+    heroImage: { src: media.ritual, alt: 'Kombucha artesanal de Wandra servida' },
+    productSlug: 'kombucha-cafe',
+    keyPoints: ["Es una bebida fermentada de té endulzado y un cultivo vivo de bacterias y levaduras.", "Es ácida, fresca y efervescente; su sabor cambia con el tiempo de fermentación.", "La casera, la artesanal y la industrial no son lo mismo: cambia el control del proceso."],
     related: ["la-kombucha-tiene-alcohol", "kombucha-artesanal-producto-vivo-conservacion", "guia-definitiva-kombucha"],
     body: [
       { heading: "Kombucha: té fermentado", text: "La kombucha es una bebida que se prepara con té endulzado y un cultivo de bacterias y levaduras conocido como SCOBY, sigla en inglés de «cultivo simbiótico de bacterias y levaduras». Durante la fermentación, las levaduras transforman parte del azúcar en alcohol y otros compuestos, y las bacterias acéticas convierten buena parte de ese alcohol en ácido acético. Por eso la bebida resultante es ácida, tiene un punto avinagrado y burbujas naturales.", subsections: [
           { heading: "Qué es el SCOBY", text: "Es la película gelatinosa de celulosa que se forma en la superficie del té y que alberga a los microorganismos de la fermentación. A veces se le llama «hongo de té», aunque en realidad es una comunidad de bacterias y levaduras que trabajan juntas." },
         ] },
       { heading: "Qué lleva la kombucha", text: "La receta base es sencilla: agua, té (negro o verde), azúcar y el cultivo. El azúcar es el alimento de los microorganismos; una parte se consume durante la fermentación, así que la bebida final resulta menos dulce que el té endulzado del que parte, aunque conserva algo de azúcar. Después de fermentar, se puede saborizar con frutas, flores, especias o café.", subsections: [
-          { heading: "Cómo la hacemos en Wandra", text: "Usamos té negro, azúcar de caña y agua tratada. Fermentamos entre 7 y 14 días en nuestra planta de Armenia, Quindío, y después la saborizamos con café especial de origen colombiano, raíz de jengibre fresco o flor de jamaica. La embotellamos sin pasteurizar y la mantenemos refrigerada." },
+          { heading: "Cómo la hacemos en Wandra", text: "Usamos té negro, azúcar de caña y agua tratada. Fermentamos entre 7 y 14 días en nuestra planta de Armenia, Quindío, y después la saborizamos con café especial de origen colombiano, raíz de jengibre fresco o flor de jamaica. La embotellamos sin pasteurizar y la mantenemos refrigerada. Conoce las [kombuchas de Wandra](/productos)." },
         ] },
       { heading: "A qué sabe la kombucha", text: "Es ácida, fresca y efervescente, con un fondo que recuerda al té. Su sabor cambia con el tiempo de fermentación, el tipo de té y los ingredientes que se le añaden: cuanto más fermenta, más ácida; cuanto más joven, más dulce. Es normal notar un punto avinagrado la primera vez, que proviene del ácido acético." },
       { heading: "De dónde viene", text: "Según la tradición, la kombucha nació en Asia oriental hace siglos y de allí se extendió a Rusia y a Europa. El origen exacto es difícil de documentar, y las historias populares sobre monjes y emperadores son más leyenda que registro histórico. Lo que sí es claro es que hoy se produce en todo el mundo, tanto en casa como de forma comercial." },
@@ -205,9 +229,12 @@ export const articles: Article[] = [
     published: "2024-12-18",
     updated: "2026-12-21",
     category: "Ghee",
+    heroImage: { src: media.ghee, alt: 'Frasco de ghee de Wandra' },
+    productSlug: 'ghee',
+    keyPoints: ["Sirve para saltear, dorar, asar y untar.", "Aporta un sabor tostado, parecido al de la nuez.", "Se guarda bien cerrado, lejos de la luz y del calor."],
     related: ["que-es-el-ghee", "ghee-mantequilla-o-margarina"],
     body: [
-      { heading: "Por qué se cocina con ghee", text: "El ghee es mantequilla clarificada: sin agua ni sólidos de la leche. Resiste el calor mucho mejor que la mantequilla, aporta un sabor tostado, parecido al de la nuez, y se conserva sin nevera. Si quieres saber cómo se hace y en qué se diferencia de la mantequilla, lo explicamos en nuestra guía «¿Qué es el ghee?»." },
+      { heading: "Por qué se cocina con ghee", text: "El ghee es mantequilla clarificada: sin agua ni sólidos de la leche. Resiste el calor mucho mejor que la mantequilla, aporta un sabor tostado, parecido al de la nuez, y se conserva sin nevera. Si quieres saber cómo se hace y en qué se diferencia de la mantequilla, lo explicamos en nuestra guía [«¿Qué es el ghee?»](/guias/que-es-el-ghee)." },
       { heading: "Usos del día a día", text: "Para saltear cebolla, ajo y verduras como base de un sofrito. Para dorar carnes, pollo, pescado o huevos. Para asar vegetales en el horno. Para el arroz, que queda suelto y aromático. Para untar sobre arepa, pan o tostadas calientes, y para las palomitas de maíz. Empieza con poca cantidad: es grasa casi pura y rinde." },
       { heading: "Tres preparaciones muy simples", text: "Todas se hacen con ingredientes que probablemente ya tienes en casa.", subsections: [
           { heading: "Arroz con ghee y ajo", text: "Sofríe un diente de ajo picado en una cucharada de ghee, agrega el arroz y revuélvelo un par de minutos hasta que se cubra de grasa. Añade el agua caliente y cocina como de costumbre." },

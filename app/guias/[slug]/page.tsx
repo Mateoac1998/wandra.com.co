@@ -1,10 +1,30 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { formatArticleDate, getPublishedArticle, getPublishedArticles, guidesCanonicalUrl, guidesUrl } from '@/lib/blog';
+import { formatCOP, getProduct } from '@/lib/catalog';
 import { media } from '@/lib/media';
 import { site } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Convierte `[texto](enlace)` en enlaces destacados; los externos se abren en otra pestaña y llevan ↗. */
+function renderInline(text: string) {
+  return text.split(/(\[[^\]]+\]\([^)\s]+\))/g).map((part, index) => {
+    const match = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+    if (!match) return part;
+    const [, label, href] = match;
+    return <ExternalAwareLink key={index} href={href}>{label}</ExternalAwareLink>;
+  });
+}
+
+function ExternalAwareLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const external = /^https?:\/\//.test(href);
+  return (
+    <a className="article-link" href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      {children}{external && <span aria-hidden="true"> ↗</span>}
+    </a>
+  );
+}
 
 const defaultImage = { src: media.hero, alt: 'Botellas y caja de kombucha artesanal Wandra' };
 
@@ -52,6 +72,7 @@ export default async function ArticlePage({ params }: Props) {
   const related = (article.related ?? [])
     .map((slug) => getPublishedArticle(slug))
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const product = article.productSlug ? getProduct(article.productSlug) : undefined;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -80,15 +101,26 @@ export default async function ArticlePage({ params }: Props) {
           <p>{article.description}</p>
           <p>{site.name} · <time dateTime={article.published}>{formatArticleDate(article.published)}</time></p>
         </header>
+        {article.heroImage && (
+          <figure className="article-hero">
+            <img src={article.heroImage.src} alt={article.heroImage.alt} width={1600} height={900} />
+          </figure>
+        )}
         <div className="article-body">
+          {article.keyPoints && article.keyPoints.length > 0 && (
+            <aside className="article-keypoints" aria-label="En pocas palabras">
+              <p className="keypoints-title">En pocas palabras</p>
+              <ul>{article.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+            </aside>
+          )}
           {article.body.map((section) => (
-            <section key={section.heading}>
+            <section className="article-section" key={section.heading}>
               <h2 className="[overflow-wrap:anywhere]">{section.heading}</h2>
-              <p>{section.text}</p>
+              <p>{renderInline(section.text)}</p>
               {section.subsections?.map((subsection) => (
-                <div className="pt-5" key={subsection.heading}>
+                <div className="article-subsection" key={subsection.heading}>
                   <h3 className="mb-2 text-xl">{subsection.heading}</h3>
-                  <p>{subsection.text}</p>
+                  <p>{renderInline(subsection.text)}</p>
                 </div>
               ))}
             </section>
@@ -96,9 +128,9 @@ export default async function ArticlePage({ params }: Props) {
           {related.length > 0 && (
             <section>
               <h2>Sigue leyendo</h2>
-              <ul className="space-y-2">
+              <ul className="article-links">
                 {related.map((item) => (
-                  <li key={item.slug}><a className="underline underline-offset-4" href={`/guias/${item.slug}`}>{item.title}</a></li>
+                  <li key={item.slug}><a className="article-link" href={`/guias/${item.slug}`}>{item.title} <span aria-hidden="true">→</span></a></li>
                 ))}
               </ul>
             </section>
@@ -106,12 +138,23 @@ export default async function ArticlePage({ params }: Props) {
           {article.sources && (
             <section>
               <h2>Fuentes</h2>
-              <ul className="space-y-2">
+              <ul className="article-links">
                 {article.sources.map(({ title, url }) => (
-                  <li key={url}><a className="underline underline-offset-4" href={url}>{title}</a></li>
+                  <li key={url}><a className="article-link" href={url} target="_blank" rel="noopener noreferrer">{title} <span aria-hidden="true">↗</span></a></li>
                 ))}
               </ul>
             </section>
+          )}
+          {product && (
+            <aside className="article-product">
+              <img src={product.image} alt={product.name} width={440} height={550} loading="lazy" />
+              <div>
+                <p className="eyebrow">Del catálogo</p>
+                <h2>{product.name}</h2>
+                <p>Desde {formatCOP(Math.min(...product.variants.map((variant) => variant.price)))}</p>
+                <a className="button button-dark" href={`/productos/${product.slug}`}>Ver ficha <span aria-hidden="true">↗</span></a>
+              </div>
+            </aside>
           )}
           <a className="button button-dark" href="/productos">Ver el catálogo de Wandra <span aria-hidden="true">↗</span></a>
         </div>
