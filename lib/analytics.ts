@@ -16,6 +16,9 @@ const rawMetaPixelId = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim();
 const rawGa4Id = (process.env.NEXT_PUBLIC_GA4_ID ?? '').trim();
 const META_PIXEL_ID = /^\d{8,20}$/.test(rawMetaPixelId) ? rawMetaPixelId : '';
 const GA4_ID = /^G-[A-Z0-9]{6,14}$/.test(rawGa4Id) ? rawGa4Id : '';
+// Google Tag Manager: el ID de contenedor no es secreto. Si NEXT_PUBLIC_GTM_ID está definida (incluso vacía) manda sobre el valor por defecto.
+const rawGtmId = (process.env.NEXT_PUBLIC_GTM_ID ?? 'GTM-WH79LCWM').trim();
+const GTM_ID = /^GTM-[A-Z0-9]{4,12}$/.test(rawGtmId) ? rawGtmId : '';
 
 const CURRENCY = 'COP';
 
@@ -34,6 +37,8 @@ declare global {
     _fbq?: Fbq;
     /** ID con el que ya se ejecutó `fbq('init', id)` en esta página. Es la única señal de «Pixel inicializado». */
     __wandraMetaPixelId?: string;
+    /** ID del contenedor de Tag Manager que ya se cargó en esta página. */
+    __wandraGtmId?: string;
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
     [key: `ga-disable-${string}`]: boolean | undefined;
@@ -46,6 +51,11 @@ export type TrackedItem = { sku: string; name: string; category?: string; price:
 
 function metaEnabled() { return Boolean(META_PIXEL_ID) && readConsent()?.marketing === true; }
 function gaEnabled() { return Boolean(GA4_ID) && readConsent()?.analytics === true; }
+/**
+ * Tag Manager puede lanzar etiquetas de analítica y de marketing desde un mismo contenedor, así que solo se carga
+ * cuando el visitante aceptó ambas categorías.
+ */
+function gtmEnabled() { const consent = readConsent(); return Boolean(GTM_ID) && consent?.analytics === true && consent?.marketing === true; }
 
 /* ---------- Carga de scripts ---------- */
 
@@ -100,6 +110,21 @@ function ensureGa() {
   document.head.appendChild(script);
 }
 
+/**
+ * Carga el contenedor de Google Tag Manager con el arranque estándar (`gtm.start` + `gtm.js`) y solo con consentimiento.
+ * No define `window.gtag`: esa función es de la carga directa de GA4 y definirla aquí la dejaría sin inicializar.
+ */
+function ensureGtm() {
+  if (!gtmEnabled() || window.__wandraGtmId === GTM_ID) return;
+  window.__wandraGtmId = GTM_ID;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(GTM_ID)}`;
+  document.head.appendChild(script);
+}
+
 function expireCookie(name: string) {
   const host = window.location.hostname;
   const bare = host.replace(/^www\./, '');
@@ -116,6 +141,12 @@ function expireCookie(name: string) {
 export function syncTrackingConsent() {
   if (typeof window === 'undefined') return;
   if (!ensureMeta() && window.fbq) ['_fbp', '_fbc'].forEach(expireCookie);
+
+  if (gtmEnabled()) ensureGtm();
+  else if (window.__wandraGtmId) {
+    // Un contenedor ya cargado no se puede descargar hasta la siguiente carga de página: se borran sus cookies habituales.
+    document.cookie.split(';').map((part) => part.trim().split('=')[0]).filter((name) => name === '_ga' || name.startsWith('_ga_') || name === '_fbp' || name === '_fbc').forEach(expireCookie);
+  }
 
   if (gaEnabled()) ensureGa();
   else if (window.gtag) {
