@@ -67,7 +67,28 @@ test('las guías no usan afirmaciones de salud ni términos prohibidos', () => {
   const { articles } = loadBlog();
   const forbidden = [/100\s?% natural/i, /sin aditivos/i, /probi[oó]tic/i, /\bcura\b/i, /previene/i, /\bantitumoral/i, /desintoxica/i, /adelgaza/i];
   for (const article of articles) {
-    const text = JSON.stringify([article.title, article.description, article.body]);
+    const text = JSON.stringify([article.title, article.description, article.body, article.keyPoints]);
     for (const pattern of forbidden) assert.doesNotMatch(text, pattern, `${article.slug}: ${pattern}`);
+  }
+});
+
+test('las ideas clave, los enlaces internos y las imágenes de cada guía son válidos', () => {
+  const { articles } = loadBlog();
+  const slugs = new Set(articles.map((article) => article.slug));
+  const inline = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  for (const article of articles) {
+    if (article.keyPoints) {
+      assert.ok(article.keyPoints.length >= 2 && article.keyPoints.length <= 4, `${article.slug}: entre 2 y 4 ideas clave`);
+      for (const point of article.keyPoints) assert.ok(point.length > 20 && point.length < 140, `${article.slug}: idea clave de ${point.length} caracteres`);
+    }
+    if (article.heroImage) assert.ok(article.heroImage.src && article.heroImage.alt.length > 10, `${article.slug}: imagen inicial con texto alternativo`);
+    const texts = article.body.flatMap((section) => [section.text, ...(section.subsections ?? []).map((sub) => sub.text)]);
+    for (const text of texts) {
+      assert.equal((text.match(/\]\(/g) ?? []).length, [...text.matchAll(inline)].length, `${article.slug}: enlace con formato roto`);
+      for (const [, , href] of text.matchAll(inline)) {
+        if (href.startsWith('/guias/')) assert.ok(slugs.has(href.slice('/guias/'.length)), `${article.slug}: enlace a guía inexistente ${href}`);
+        else assert.match(href, /^(\/(productos(\/[a-z0-9-]+)?|mayoristas|nosotros)|https:\/\/\S+)$/, `${article.slug}: enlace no permitido ${href}`);
+      }
+    }
   }
 });
