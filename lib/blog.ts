@@ -14,10 +14,25 @@ export type Article = {
   sources?: { title: string; url: string }[];
 };
 
-// Se mantiene tal cual porque alimenta el JSON-LD vigente de los artículos (no se modifica).
-export const guidesUrl = 'https://www.wandra.com.co/guias';
-// Para canonical y Open Graph de las guías: mismo dominio canónico que el resto del sitio.
+// Base de las guías para canonical, Open Graph y JSON-LD: mismo dominio canónico (sin www) que el resto del sitio.
 export const guidesCanonicalUrl = `${CANONICAL_SITE_URL}/guias`;
+export const guidesUrl = guidesCanonicalUrl;
+
+// Las guías con fecha futura se preparan con anticipación y se publican solas.
+// `published` es la fecha de salida (AAAA-MM-DD, hora de Colombia): desde ese día aparecen en el
+// listado, en su URL y en el sitemap; antes de ese día no existen para nadie.
+export const PUBLISH_TIME_ZONE = 'America/Bogota';
+// Segundos que tarda el sitio en volver a evaluar las fechas. Cada página que depende de ellas
+// declara su propio `export const revalidate` con este mismo valor (Next exige un literal).
+export const PUBLISH_REVALIDATE_SECONDS = 3600;
+
+export function todayInColombia(now: Date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: PUBLISH_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+export function isPublished(article: Pick<Article, 'published'>, now: Date = new Date()) {
+  return article.published <= todayInColombia(now);
+}
 
 export function formatArticleDate(date: string) {
   return new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
@@ -102,4 +117,17 @@ export const articles: Article[] = [
 
 export function getArticle(slug: string) {
   return articles.find((article) => article.slug === slug);
+}
+
+/** Guías ya publicadas, de la más reciente a la más antigua. */
+export function getPublishedArticles(now: Date = new Date()) {
+  return articles
+    .filter((article) => isPublished(article, now))
+    .sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0));
+}
+
+/** Una guía solo existe para el público desde su fecha de publicación. */
+export function getPublishedArticle(slug: string, now: Date = new Date()) {
+  const article = getArticle(slug);
+  return article && isPublished(article, now) ? article : undefined;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { articles, formatArticleDate, getArticle, guidesCanonicalUrl, guidesUrl } from '@/lib/blog';
+import { formatArticleDate, getPublishedArticle, getPublishedArticles, guidesCanonicalUrl, guidesUrl } from '@/lib/blog';
 import { media } from '@/lib/media';
 import { site } from '@/lib/site';
 
@@ -8,12 +8,17 @@ type Props = { params: Promise<{ slug: string }> };
 
 const defaultImage = { src: media.hero, alt: 'Botellas y caja de kombucha artesanal Wandra' };
 
+// Vuelve a evaluar las fechas de publicación cada hora (valor de PUBLISH_REVALIDATE_SECONDS en lib/blog).
+// Las guías con fecha futura no se generan en el build; la primera visita después de su fecha las crea.
+export const revalidate = 3600;
+export const dynamicParams = true;
+
 export function generateStaticParams() {
-  return articles.map(({ slug }) => ({ slug }));
+  return getPublishedArticles().map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const article = getArticle((await params).slug);
+  const article = getPublishedArticle((await params).slug);
   if (!article) notFound();
   const url = `${guidesCanonicalUrl}/${article.slug}`;
   const image = article.image ?? defaultImage;
@@ -41,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const article = getArticle((await params).slug);
+  const article = getPublishedArticle((await params).slug);
   if (!article) notFound();
   const url = `${guidesUrl}/${article.slug}`;
   const schema = {
