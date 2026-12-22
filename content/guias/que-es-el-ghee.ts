@@ -4,7 +4,7 @@ import type { Article } from '@/lib/blog';
 export const guia: Article = {
   slug: "que-es-el-ghee",
   title: "¿Qué es el ghee o mantequilla clarificada?",
-  description: "El ghee es mantequilla clarificada, sin agua ni sólidos de la leche. Cómo se hace, en qué se diferencia de la mantequilla, cómo usarlo y conservarlo.",
+  description: "El ghee es mantequilla clarificada, casi sin agua. Cómo se hace, en qué se diferencia de la mantequilla, cómo usarlo y conservarlo.",
   published: "2026-12-22",
   category: "Ghee",
   cluster: 'ghee',

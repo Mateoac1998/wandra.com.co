@@ -10,7 +10,7 @@ export const guia: Article = {
   cluster: 'ghee',
   heroImage: { src: media.ghee, alt: 'Frasco de ghee de Wandra' },
   productSlug: 'ghee',
-  keyPoints: ["Ghee y mantequilla son la misma grasa láctea; el ghee ya no tiene agua ni sólidos.", "El ghee resiste mejor las temperaturas altas al cocinar.", "En salud no hay un ganador claro: ambas son ricas en grasas saturadas."],
+  keyPoints: ["Ghee y mantequilla son la misma grasa láctea; al ghee se le evapora casi toda el agua.", "El ghee resiste mejor las temperaturas altas al cocinar.", "En salud no hay un ganador claro: ambas son ricas en grasas saturadas."],
   related: ["que-es-el-ghee", "ghee-en-la-cocina"],
   body: [
     { heading: "Qué es cada una", text: "La mantequilla es la grasa de la leche con algo de agua y sólidos lácteos. El ghee es esa misma mantequilla a la que se le evapora el agua y se le retira parte de los sólidos, así que es sobre todo grasa. La margarina, en cambio, se elabora a partir de aceites o grasas vegetales mezclados con agua y otros ingredientes; su fórmula cambia mucho entre marcas, por eso conviene leer la etiqueta." },
