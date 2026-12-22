@@ -110,13 +110,13 @@ test('ninguna guía enlaza en el texto a otra que se publica después que ella',
   }
 });
 
-test('el calendario de guías programadas sale en martes y sin fechas repetidas', () => {
+test('el calendario de guías programadas sale en martes o viernes y sin fechas repetidas', () => {
   const { articles } = loadBlog();
   const future = articles.filter((article) => article.published >= '2027-01-01');
-  assert.ok(future.length >= 11, 'faltan guías programadas');
+  assert.ok(future.length >= 19, 'faltan guías programadas');
   const dates = future.map((article) => article.published);
   assert.equal(new Set(dates).size, dates.length, 'fechas repetidas');
-  for (const date of dates) assert.equal(new Date(`${date}T12:00:00Z`).getUTCDay(), 2, `${date} no es martes`);
+  for (const date of dates) assert.ok([2, 5].includes(new Date(`${date}T12:00:00Z`).getUTCDay()), `${date} no es martes ni viernes`);
   const slugs = articles.map((article) => article.slug);
   assert.equal(new Set(slugs).size, slugs.length, 'slugs repetidos');
 });
