@@ -4,7 +4,7 @@ import type { Article } from '@/lib/blog';
 export const guia: Article = {
   slug: "cuanto-dura-el-ghee-y-como-guardarlo",
   title: "¿Cuánto dura el ghee y cómo guardarlo?",
-  description: "El ghee dura más que la mantequilla porque no tiene agua ni sólidos lácteos. Cómo guardar el frasco, qué cambios son normales y cuándo desecharlo.",
+  description: "El ghee dura más que la mantequilla porque casi no tiene agua. Cómo guardar el frasco, qué cambios son normales y cuándo desecharlo.",
   published: "2027-01-22",
   category: "Ghee",
   cluster: 'ghee',
