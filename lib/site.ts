@@ -1,15 +1,15 @@
-const DEFAULT_SITE_URL = 'https://wandra.com.co';
+const DEFAULT_SITE_URL = 'https://www.wandra.com.co';
 
 /**
- * Origen canónico del sitio: `NEXT_PUBLIC_SITE_URL` con respaldo en https://wandra.com.co.
- * El dominio canónico es siempre el que no lleva `www`: si la variable apunta a `www.wandra.com.co`
- * se normaliza, para que sitemap, canonical y metadatos nunca mezclen los dos hosts.
+ * Origen canónico del sitio: `NEXT_PUBLIC_SITE_URL` con respaldo en https://www.wandra.com.co.
+ * El dominio canónico es siempre el que lleva `www` (en Vercel, `wandra.com.co` redirige con 308 a `www.wandra.com.co`):
+ * si la variable apunta al dominio sin `www` se normaliza, para que sitemap, canonical y metadatos nunca mezclen los dos hosts.
  */
 function resolveSiteUrl(raw: string | undefined) {
   try {
     const url = new URL((raw ?? '').trim() || DEFAULT_SITE_URL);
     if (url.hostname === 'www.wandra.com.co' || url.hostname === 'wandra.com.co') {
-      url.hostname = 'wandra.com.co';
+      url.hostname = 'www.wandra.com.co';
       url.protocol = 'https:';
     }
     return url.origin;
