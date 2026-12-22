@@ -49,3 +49,25 @@ test('los slugs de las guías son únicos', () => {
   const { articles } = loadBlog();
   assert.equal(new Set(articles.map((article) => article.slug)).size, articles.length);
 });
+
+test('cada guía tiene datos completos y consistentes', () => {
+  const { articles } = loadBlog();
+  const slugs = new Set(articles.map((article) => article.slug));
+  for (const article of articles) {
+    assert.match(article.published, /^\d{4}-\d{2}-\d{2}$/, `${article.slug}: fecha de publicación`);
+    if (article.updated) assert.match(article.updated, /^\d{4}-\d{2}-\d{2}$/, `${article.slug}: fecha de revisión`);
+    assert.ok(article.description.length >= 60 && article.description.length <= 160, `${article.slug}: la descripción mide ${article.description.length}`);
+    assert.ok(article.body.length >= 2, `${article.slug}: al menos dos secciones`);
+    for (const related of article.related ?? []) assert.ok(slugs.has(related), `${article.slug}: relacionada inexistente ${related}`);
+    for (const source of article.sources ?? []) assert.match(source.url, /^https:\/\//, `${article.slug}: fuente sin https`);
+  }
+});
+
+test('las guías no usan afirmaciones de salud ni términos prohibidos', () => {
+  const { articles } = loadBlog();
+  const forbidden = [/100\s?% natural/i, /sin aditivos/i, /probi[oó]tic/i, /\bcura\b/i, /previene/i, /\bantitumoral/i, /desintoxica/i, /adelgaza/i];
+  for (const article of articles) {
+    const text = JSON.stringify([article.title, article.description, article.body]);
+    for (const pattern of forbidden) assert.doesNotMatch(text, pattern, `${article.slug}: ${pattern}`);
+  }
+});

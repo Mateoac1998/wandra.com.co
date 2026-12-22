@@ -49,6 +49,9 @@ export default async function ArticlePage({ params }: Props) {
   const article = getPublishedArticle((await params).slug);
   if (!article) notFound();
   const url = `${guidesUrl}/${article.slug}`;
+  const related = (article.related ?? [])
+    .map((slug) => getPublishedArticle(slug))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -90,6 +93,16 @@ export default async function ArticlePage({ params }: Props) {
               ))}
             </section>
           ))}
+          {related.length > 0 && (
+            <section>
+              <h2>Sigue leyendo</h2>
+              <ul className="space-y-2">
+                {related.map((item) => (
+                  <li key={item.slug}><a className="underline underline-offset-4" href={`/guias/${item.slug}`}>{item.title}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
           {article.sources && (
             <section>
               <h2>Fuentes</h2>
