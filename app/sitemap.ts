@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...getPublishedArticles().map((article) => ({
       url: new URL(`/guias/${article.slug}`, CANONICAL_SITE_URL).href,
-      lastModified: article.published,
+      lastModified: article.updated ?? article.published,
     })),
   ];
 }
