@@ -92,3 +92,31 @@ test('las ideas clave, los enlaces internos y las imágenes de cada guía son v�
     }
   }
 });
+
+test('ninguna guía enlaza en el texto a otra que se publica después que ella', () => {
+  const { articles } = loadBlog();
+  const bySlug = new Map(articles.map((article) => [article.slug, article]));
+  const inline = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+  for (const article of articles) {
+    const texts = article.body.flatMap((section) => [section.text, ...(section.subsections ?? []).map((sub) => sub.text)]);
+    for (const text of texts) {
+      for (const [, , href] of text.matchAll(inline)) {
+        if (!href.startsWith('/guias/')) continue;
+        const target = bySlug.get(href.slice('/guias/'.length));
+        // Las guías que ya estaban en línea el 22-dic-2026 no cuentan como «futuras» para nadie.
+        assert.ok(target && (target.published <= article.published || target.published <= '2026-12-22'), `${article.slug}: enlaza a ${href}, que sale después (${target && target.published})`);
+      }
+    }
+  }
+});
+
+test('el calendario de guías programadas sale en martes y sin fechas repetidas', () => {
+  const { articles } = loadBlog();
+  const future = articles.filter((article) => article.published >= '2027-01-01');
+  assert.ok(future.length >= 11, 'faltan guías programadas');
+  const dates = future.map((article) => article.published);
+  assert.equal(new Set(dates).size, dates.length, 'fechas repetidas');
+  for (const date of dates) assert.equal(new Date(`${date}T12:00:00Z`).getUTCDay(), 2, `${date} no es martes`);
+  const slugs = articles.map((article) => article.slug);
+  assert.equal(new Set(slugs).size, slugs.length, 'slugs repetidos');
+});
