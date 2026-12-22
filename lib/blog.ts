@@ -47,7 +47,7 @@ export const articles: Article[] = [
     slug: "ghee-mantequilla-o-margarina",
     title: "Ghee, mantequilla o margarina: ¿cuál elegir?",
     description: "Qué diferencia al ghee, la mantequilla y la margarina, cómo se comportan al cocinar y qué decir sobre salud. Una comparación honesta.",
-    published: "2027-01-12",
+    published: "2026-12-22",
     category: "Ghee",
     related: ["que-es-el-ghee", "ghee-en-la-cocina"],
     body: [
@@ -70,7 +70,7 @@ export const articles: Article[] = [
     slug: "que-es-el-ghee",
     title: "¿Qué es el ghee o mantequilla clarificada?",
     description: "El ghee es mantequilla clarificada, sin agua ni sólidos de la leche. Cómo se hace, en qué se diferencia de la mantequilla, cómo usarlo y conservarlo.",
-    published: "2027-01-05",
+    published: "2026-12-22",
     category: "Ghee",
     related: ["ghee-mantequilla-o-margarina", "ghee-en-la-cocina"],
     body: [
